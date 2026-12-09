@@ -87,7 +87,13 @@ jobs:
       SIGNING_ENABLED: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
     strategy:
       matrix:
-        arch: ["x64"]
+        include:
+          # Client and tools.
+          - arch: x64
+            target: ""
+          # Dedicated server only: it must be 32-bit to load the D-Day gamex86.dll.
+          - arch: x86
+            target: q2proded
     steps:
       # Full history: version.py names the build r<commit count>~<sha>.
       - uses: actions/checkout@v4
@@ -109,7 +115,7 @@ jobs:
       - name: Build
         run: |
           meson setup ${{ env.MESON_ARGS }} ${{ env.MESON_ARGS_WIN }} -Db_vscrt=mt builddir
-          meson compile -C builddir
+          meson compile -C builddir ${{ matrix.target }}
 
       - name: Bundle Discord SDK DLL
         shell: bash
@@ -454,7 +460,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            ./artifacts/build-msvc-x64/*.exe
+            ./artifacts/build-msvc-x64/q2pro.exe
+            ./artifacts/build-msvc-x86/q2proded.exe
             ./artifacts/build-msvc-x64/*.dll
             ./artifacts/build-linux-gcc/q2pro*
             ./artifacts/build-linux-gcc/*.so
@@ -492,6 +499,10 @@ jobs:
           VER=$(python3 version.py)
           echo "VER=$VER" >> "$GITHUB_ENV"
           mkdir out
+          # The server is the 32-bit one. The x64 server and the sample game dll are
+          # left out: the updater would overwrite the server that runs D-Day.
+          rm -f artifacts/build-msvc-x64/q2proded.exe artifacts/build-msvc-x64/gamex86_64.dll
+          cp artifacts/build-msvc-x86/q2proded.exe artifacts/build-msvc-x64/
           # Game files shipped with the client (menu, icons, decals). Each folder of
           # dist/ becomes <folder>/zz_q2dday.pkz: loose files would lose against the
           # game's own packs, and the zz_ name loads after all of them.
