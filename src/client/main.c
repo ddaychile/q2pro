@@ -3305,6 +3305,7 @@ unsigned CL_Frame(unsigned msec)
     cls.realtime += msec;
 
     CL_ProcessEvents();
+    CL_Update_Think();
 
     switch (sync_mode) {
     case SYNC_TIMEDEMO:
@@ -3523,6 +3524,7 @@ void CL_Init(void)
     CL_LoadStuffTextWhiteList();
 
     HTTP_Init();
+    CL_Update_Init();
 
     UI_OpenMenu(UIMENU_DEFAULT);
 

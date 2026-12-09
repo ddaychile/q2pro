@@ -3,6 +3,12 @@ windows = import('windows')
 common_src += files('system.c', 'hunk.c')
 client_src += files('client.c', 'wgl.c')
 
+if curl.found()
+  client_src += files('update.c')
+  client_deps += cc.find_library('wintrust')
+  client_deps += cc.find_library('bcrypt')
+endif
+
 common_deps += cc.find_library('ws2_32')
 client_deps += cc.find_library('opengl32')
 

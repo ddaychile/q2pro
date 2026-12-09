@@ -492,7 +492,11 @@ jobs:
           VER=$(python3 version.py)
           echo "VER=$VER" >> "$GITHUB_ENV"
           mkdir out
+          # Game files shipped with the client (menu, icons, decals), same layout as the install.
+          cp -r dist/. artifacts/build-msvc-x64/
           (cd artifacts/build-msvc-x64 && zip -9 -r ../../out/q2dday-windows-x64.zip .)
+          # The updater checks the zip against this before installing.
+          (cd out && sha256sum q2dday-windows-x64.zip > q2dday-windows-x64.zip.sha256)
           # Artifacts lose the exec bit; restore it before packing.
           chmod +x artifacts/build-linux-gcc/q2pro artifacts/build-linux-gcc/q2proded
           tar czf out/q2dday-linux-x86_64.tar.gz -C artifacts/build-linux-gcc .

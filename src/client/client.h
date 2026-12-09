@@ -1092,6 +1092,19 @@ void HTTP_CleanupDownloads(void);
 #endif
 
 //
+// update.c (Windows only)
+//
+#if defined(_WIN32) && USE_CURL
+void CL_Update_Init(void);
+void CL_Update_Think(void);
+bool CL_Update_Enter(void);
+#else
+#define CL_Update_Init()                (void)0
+#define CL_Update_Think()               (void)0
+#define CL_Update_Enter()               false
+#endif
+
+//
 // gtv.c
 //
 

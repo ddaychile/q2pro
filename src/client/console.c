@@ -1219,6 +1219,9 @@ void Key_Console(int key)
     }
 
     if (key == K_ENTER || key == K_KP_ENTER) {
+        // ENTER on an empty line confirms a pending client update
+        if (!con.prompt.inputLine.text[0] && CL_Update_Enter())
+            goto scroll;
         Con_Action();
         goto scroll;
     }
