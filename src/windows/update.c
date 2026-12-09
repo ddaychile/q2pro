@@ -659,6 +659,9 @@ static void update_install_f(void)
         return;
     }
 
+    // The game keeps its pack files open, which would block replacing them.
+    FS_ReleasePacks();
+
     // Install, remembering what changed so it can be undone.
     for (int i = 0; ok && i < count; i++) {
         char dst[MAX_OSPATH], old[MAX_OSPATH], src[MAX_OSPATH];
@@ -698,6 +701,7 @@ static void update_install_f(void)
             if (moved[i])
                 MoveFileExA(old, dst, MOVEFILE_REPLACE_EXISTING);
         }
+        FS_Restart(true);
         Com_EPrintf("Actualizacion cancelada; se restauraron los archivos anteriores.\n");
         return;
     }
@@ -710,6 +714,9 @@ static void update_install_f(void)
             DeleteFileA(old);
         }
     }
+
+    // Reload the packs: quitting saves the config, which needs the filesystem.
+    FS_Restart(true);
 
     // Start the new client with the same arguments, then quit this one.
     char exe[MAX_OSPATH];

@@ -492,8 +492,14 @@ jobs:
           VER=$(python3 version.py)
           echo "VER=$VER" >> "$GITHUB_ENV"
           mkdir out
-          # Game files shipped with the client (menu, icons, decals), same layout as the install.
-          cp -r dist/. artifacts/build-msvc-x64/
+          # Game files shipped with the client (menu, icons, decals). Each folder of
+          # dist/ becomes <folder>/zz_q2dday.pkz: loose files would lose against the
+          # game's own packs, and the zz_ name loads after all of them.
+          for d in dist/*/; do
+            name=$(basename "$d")
+            mkdir -p "artifacts/build-msvc-x64/$name"
+            (cd "$d" && zip -9 -r "$GITHUB_WORKSPACE/artifacts/build-msvc-x64/$name/zz_q2dday.pkz" .)
+          done
           (cd artifacts/build-msvc-x64 && zip -9 -r ../../out/q2dday-windows-x64.zip .)
           # The updater checks the zip against this before installing.
           (cd out && sha256sum q2dday-windows-x64.zip > q2dday-windows-x64.zip.sha256)

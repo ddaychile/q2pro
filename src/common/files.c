@@ -3604,6 +3604,13 @@ FS_Restart
 Unless total is true, reloads paks only up to base dir
 ================
 */
+// Closes every pack file, so that one can be replaced on disk. Nothing can be
+// loaded afterwards until FS_Restart(true) is called.
+void FS_ReleasePacks(void)
+{
+    free_all_paths();
+}
+
 void FS_Restart(bool total)
 {
     Com_Printf("----- FS_Restart -----\n");

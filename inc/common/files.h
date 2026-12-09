@@ -51,6 +51,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 void    FS_Init(void);
 void    FS_Shutdown(void);
 void    FS_Restart(bool total);
+void    FS_ReleasePacks(void);
 void    FS_AddConfigFiles(bool init);
 
 #if USE_CLIENT
